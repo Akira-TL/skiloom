@@ -35,8 +35,8 @@ jobs:
     permissions:
       contents: read
 
-  stage:
-    name: Stage npm packages
+  publish:
+    name: Publish npm packages
     if: github.event_name == 'push'
     needs: ci
     runs-on: ubuntu-24.04
@@ -50,7 +50,7 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - name: Install npm with staged publishing support
+      - name: Install npm with trusted publishing support
         run: npm install --global npm@11.21.2
       - run: npm run verify:release-version -- "${GITHUB_REF_NAME}"
       - run: npm run build
@@ -74,13 +74,13 @@ jobs:
             test -f "$(package_tarball "${package}")"
           done
           test -f "$(package_tarball "@akira-tl/skiloom")"
-      - name: Stage scoped packages with OIDC
+      - name: Publish scoped packages with OIDC
         shell: bash
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
 
-          stage_if_unpublished() {
+          publish_if_unpublished() {
             package_name="$1"
             tarball="$2"
             local_sha="$(node -e "const fs=require('node:fs'); const crypto=require('node:crypto'); const bytes=fs.readFileSync(process.argv[1]); process.stdout.write(crypto.createHash('sha1').update(bytes).digest('hex'));" "${tarball}")"
@@ -94,7 +94,7 @@ jobs:
               return
             fi
 
-            npm stage publish "./${tarball}" --access public
+            npm publish "./${tarball}" --access public
           }
 
           package_tarball() {
@@ -103,10 +103,10 @@ jobs:
           }
 
           for package in @akira-tl/skiloom-lock-darwin-arm64 @akira-tl/skiloom-lock-darwin-x64 @akira-tl/skiloom-lock-linux-x64-gnu @akira-tl/skiloom-lock-win32-x64-msvc; do
-            stage_if_unpublished "${package}" "$(package_tarball "${package}")"
+            publish_if_unpublished "${package}" "$(package_tarball "${package}")"
           done
 
-          stage_if_unpublished "@akira-tl/skiloom" "$(package_tarball "@akira-tl/skiloom")"
+          publish_if_unpublished "@akira-tl/skiloom" "$(package_tarball "@akira-tl/skiloom")"
 
   registry-smoke:
     name: Registry install (${{ matrix.target }})

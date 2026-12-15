@@ -10,7 +10,7 @@ Skiloom 是面向 Agent Skill 的独立包管理器与安装器。它把标准 A
 
 `0.8.17` 把官方 npm 发行坐标迁移到 `@akira-tl` scope：主包为 `@akira-tl/skiloom`，四个平台 helper 为 `@akira-tl/skiloom-lock-*`；CLI 命令仍为 `skiloom`，产品和协议 namespace 不变。
 
-`0.8.18` 起官方 npm 包改由 GitHub Actions 可信发布（OIDC）暂存发布，维护者以双重验证批准后上线；包内容与 `0.8.17` 相同。
+`0.8.18` 起官方 npm 包改由 GitHub Actions 可信发布（OIDC）发布，不再使用长期令牌，包内容与 `0.8.17` 相同；`0.8.18` 本身经暂存后人工批准上线，之后的版本在 tag 推送通过 CI 后自动上线。
 
 ```text
 0.1.x  Domain / Package / Discovery / Snapshot / Requirement
